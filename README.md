@@ -5,6 +5,7 @@
 ![Dependencies](https://img.shields.io/badge/dependencies-0%20(stdlib%20only)-brightgreen)
 ![Network](https://img.shields.io/badge/network-none-brightgreen)
 ![License](https://img.shields.io/badge/license-MIT-green)
+![Memory in a Box — real demo run: 442 tokens packed vs 1,723 naive, 74.3% saved](assets/demo.png)
 
 **A token-saving memory system for AI agents.** Your agent re-reads the same
 files every morning, reaches the same conclusions, and pays for the same
