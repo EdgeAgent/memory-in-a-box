@@ -1,3 +1,5 @@
+![Memory in a Box](assets/banner.webp)
+
 # Memory in a Box
 
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
