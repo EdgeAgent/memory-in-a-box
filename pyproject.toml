@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "memory-in-a-box"
+version = "0.1.0"
+description = "A token-saving, five-layer memory system for AI agents. Local only, no LLM dependency."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+
+[project.scripts]
+memorybox = "memorybox.cli:main"
+
+[tool.setuptools]
+packages = ["memorybox"]

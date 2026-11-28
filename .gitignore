@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+demo-box/
+memory-box/
+*.egg-info/
+build/
+dist/
