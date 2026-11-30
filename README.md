@@ -1,6 +1,8 @@
-![Memory in a Box](assets/banner.webp)
+![Memory in a Box](assets/banner.png)
 
 # Memory in a Box
+
+<img align="right" src="assets/icon.png" alt="Memory in a Box icon" width="110">
 
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![Tests](https://img.shields.io/badge/tests-24%20passing-brightgreen)
@@ -183,6 +185,16 @@ The remedy, in writing — the exit before the entrance:
   [`business/offer.md`](business/offer.md).
 
 ## The business side
+
+**Free vs paid — the library itself is never the paid tier:**
+
+| | What it is | Price |
+|---|---|---|
+| **Memory in a Box (this repo)** | The full library — five layers, packer, CLI, sandbox. MIT. | **Free** |
+| **Business in a Box: The Demo Course** | The video course teaching the whole system, Memory in a Box included | **$49** |
+| **Done-for-you install** | Company OS + Memory in a Box, wired to your business, scoped in writing first | **from $500** |
+
+There is no hosted/SaaS tier and no paid tier of the library itself. The full offer — and the guarantees actually made, and no others — is [`business/offer.md`](business/offer.md).
 
 Everything about this product lives in this repo:
 
