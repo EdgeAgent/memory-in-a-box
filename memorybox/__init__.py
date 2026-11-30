@@ -12,5 +12,5 @@ Drop-in surface for host applications:
 from .api import MemoryBox
 from .packer import PackResult
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 __all__ = ["MemoryBox", "PackResult", "__version__"]

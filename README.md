@@ -3,11 +3,14 @@
 # Memory in a Box
 
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
-![Tests](https://img.shields.io/badge/tests-16%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-24%20passing-brightgreen)
 ![Dependencies](https://img.shields.io/badge/dependencies-0%20(stdlib%20only)-brightgreen)
 ![Network](https://img.shields.io/badge/network-none-brightgreen)
 ![License](https://img.shields.io/badge/license-MIT-green)
-![Memory in a Box — real demo run: 442 tokens packed vs 1,723 naive, 74.3% saved](assets/demo.png)
+
+[![Watch: the commercial cut — the loop running live on the desk](assets/commercial-thumb.png)](assets/commercial.mp4)
+
+*The 60-second cut: a working desk, the sandbox running on the screens for real. Prefer the raw proof? The [plain capture](assets/sandbox-capture.mp4) is the unedited run, numbers landing live.*
 
 **A token-saving memory system for AI agents.** Your agent re-reads the same
 files every morning, reaches the same conclusions, and pays for the same
@@ -19,12 +22,27 @@ context for each task instead of dumping the whole store into the prompt.
 Local only. No network calls. No LLM dependency. Everything it remembers
 is human-readable on disk.
 
+## Try it in 60 seconds
+
+```bash
+git clone https://github.com/EdgeAgent/memory-in-a-box
+cd memory-in-a-box
+./sandbox/run.sh
+```
+
+One command, no install, no API keys. The sandbox runs the full loop —
+remember → log → skills → pack → measure → correct → forget — on a
+clearly-labelled fictional business and prints the run's real numbers:
+**442 tokens packed vs 1,723 naive (74.3% saved)**. See
+[`sandbox/`](sandbox/) for how it is put together.
+
+![The sandbox run, real output: 442 tokens packed vs 1,723 naive, 74.3% saved](assets/terminal-result.png)
+
 ## Measured, not marketed
 
 On the bundled demo (a fictional one-person roofing business: 33 facts,
-12 episodes, 5 skills), packing context for one real weekly task —
-*"Write the follow-up email to Diane about the Maple St quote, including
-the designer shingle upgrade as a separate line"* — at a 450-token budget:
+12 episodes, 5 skills), packing context for one real weekly task at a
+450-token budget:
 
 | | Tokens |
 |---|---|
@@ -32,10 +50,16 @@ the designer shingle upgrade as a separate line"* — at a 450-token budget:
 | Naive full-store dump | 1,723 |
 | **Saved** | **1,281 (74.3%)** |
 
-That number comes out of `memorybox demo` on the seed data in this repo —
-run it and check. Token counts use a 4-chars-per-token estimator applied
-identically to both sides; the *ratio* is the claim, and it grows with the
-store: the bigger the memory, the more a full dump wastes.
+Second measurement, from production use: integrated into
+[Company OS](https://github.com/EdgeAgent/agent-company-os), a full
+C-suite working cycle packed **3,538 tokens against 6,909 naive —
+48.8% saved**.
+
+Both numbers come out of the tools in this repo — run them and check.
+Token counts use a 4-chars-per-token estimator applied identically to
+both sides; the *ratio* is the claim, and it grows with the store: the
+bigger the memory, the more a full dump wastes. Full sourcing for every
+number: [`business/measured-numbers.md`](business/measured-numbers.md).
 
 ## The five layers
 
@@ -59,16 +83,9 @@ store: the bigger the memory, the more a full dump wastes.
         corrections SUPERSEDE the old claim — they never pile up beside it
 ```
 
-A box on disk is just a directory:
-
-```
-memory-box/
-  memory.db       semantic store (SQLite — query it with stock tools)
-  episodes.jsonl  episodic log, one JSON object per line
-  skills.json     procedural registry index
-  skills/         the skill files themselves (markdown)
-  archive.jsonl   everything the forgetting engine pruned, with reasons
-```
+A box on disk is just a directory: `memory.db` (SQLite semantic store),
+`episodes.jsonl` (append-only log), `skills.json` + `skills/` (procedural
+registry and files), `archive.jsonl` (everything pruned, with reasons).
 
 ## Quick start
 
@@ -91,8 +108,7 @@ Or install it (`pip install .`) and use the `memorybox` command.
 
 ## Drop it into your own system
 
-Memory in a Box is built to **live everywhere**: it is a module first and
-a CLI second. The whole integration surface is one class:
+A module first, a CLI second. The whole integration surface is one class:
 
 ```python
 from memorybox import MemoryBox
@@ -108,24 +124,27 @@ print(pack.report["savings_pct"])    # what the packer saved you
 mem.consolidate()                    # forgetting pass, on your schedule
 ```
 
-Integration points, by design:
-
-- **One directory per host.** A box is a folder; hosts keep their own
-  layout and lifecycles. Two hosts never share a box by accident.
+- **One directory per host.** Hosts keep their own layout and lifecycle;
+  two hosts never share a box by accident.
 - **No framework coupling.** Stdlib only, no network, no LLM calls —
   ranking is keyword/recency/salience, deterministic and testable.
-- **Replaces a flat log cleanly.** If your system today keeps a JSONL
-  memory log, the swap is: `log()` writes episodes, `remember()` writes
-  facts, `pack()` replaces "read the whole file into the prompt."
-  (Company OS made exactly this swap — its executives now run on a
-  MemoryBox; see the integration tests in that repo.)
+- **Replaces a flat log cleanly.** `log()` writes episodes, `remember()`
+  writes facts, `pack()` replaces "read the whole file into the prompt."
+  Company OS made exactly this swap.
 - **Gate-safe.** Memory only *informs* a prompt. It has no send/post/pay
   surface, so it cannot bypass a host's approval gate.
 
+## Ontology drafts (optional, v0.2)
+
+Point the box at an existing database and an auto-ontology mapper
+(NVIDIA's open-source mapper, Apache-2.0) drafts the semantic store from
+the schema — entities and claims proposed, never silently trusted:
+every drafted fact still needs a source before it can be stored. Off by
+default; the core stays stdlib-only and network-free.
+
 ## Rules baked in
 
-1. **Nothing stored without a source.** Facts and episodes are refused
-   without one. Every claim in a pack can be traced.
+1. **Nothing stored without a source.** Every claim in a pack can be traced.
 2. **Corrections replace, never pile up.** `correct()` supersedes the old
    fact: it stays in the store, marked, pointing at its replacement.
 3. **Hard budget, printed report.** Every pack states packed vs naive
@@ -134,7 +153,7 @@ Integration points, by design:
    reason in `archive.jsonl`. Nothing is hard-deleted.
 5. **Deterministic.** Same box + same task + same budget = same pack.
 
-## Honest limits (v1)
+## Honest limits
 
 - Token counts are a 4-chars/token **estimate**, not a model tokenizer.
   Consistent on both sides of every comparison, but an estimate.
@@ -145,10 +164,43 @@ Integration points, by design:
 - Salience is set by whoever writes the fact (default 0.5). Garbage
   salience in, garbage ranking out — the source rule is the real guard.
 
+## If it doesn't work for you
+
+The remedy, in writing — the exit before the entrance:
+
+- **The numbers are the contract.** The sandbox is deterministic: same
+  seed, same numbers, on your machine. If `./sandbox/run.sh` does not
+  print 442 vs 1,723 (74.3% saved), that is a bug by definition — file
+  an issue and it gets fixed, or the figure in this README gets
+  corrected to what actually reproduces. No silent numbers.
+- **The library is free and MIT.** If it doesn't fit your system, you
+  are out the ten minutes it took to run the sandbox — there is nothing
+  to refund because there is nothing to buy.
+- **Paid work (course, installs)** is scoped in writing before it
+  starts, and the same rule applies to it: the memory layer is measured
+  against your own current setup with the packer's printed report, and
+  the measured result is what you judge it on — see
+  [`business/offer.md`](business/offer.md).
+
+## The business side
+
+Everything about this product lives in this repo:
+
+- **Positioning** — what it is, who it is for, why it wins:
+  [`business/positioning.md`](business/positioning.md)
+- **Measured numbers, sourced** — every figure and how to reproduce it:
+  [`business/measured-numbers.md`](business/measured-numbers.md)
+- **The offer** — how Memory in a Box is sold and supported:
+  [`business/offer.md`](business/offer.md)
+- **Design note** — the architecture in full:
+  [`docs/design.md`](docs/design.md)
+- **Panel report** — a 300-person simulated buyer panel on this repo:
+  [`docs/panel-report-2026-11-28.md`](docs/panel-report-2026-11-28.md)
+
 ## Tests
 
 ```bash
-python3 -m unittest discover -s tests   # 16 tests
+python3 -m unittest discover -s tests   # 24 tests
 ```
 
 ## License

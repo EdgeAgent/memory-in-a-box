@@ -58,6 +58,29 @@ class MemoryBox:
     def facts(self, status="active"):
         return self._box.store.facts(status=status)
 
+    # -- ontology mapping (optional layer) --------------------------------
+    def map_metadata(self, tables, source, date=None):
+        """Draft semantic facts from schema metadata (tables/columns).
+
+        Drafts are labelled in their source and stored at low salience;
+        they become trusted only when confirmed or corrected like any
+        other fact. Deterministic and local -- no network, no LLM.
+        Returns {"drafted": [fact ids], "skipped": n}.
+        """
+        from .ontology import map_metadata as _map_metadata
+        return _map_metadata(self._box.store, tables, source, date=date)
+
+    def import_ontology_terms(self, query, client=None, date=None):
+        """Draft facts from a live NVIDIA Auto Ontology deployment.
+
+        Optional: needs MEMORYBOX_AUTO_ONTOLOGY_URL set (see
+        memorybox.ontology.AutoOntologyClient). Raises
+        OntologyNotConfigured when no deployment is configured.
+        """
+        from .ontology import AutoOntologyClient
+        client = client or AutoOntologyClient()
+        return client.import_terms(self._box.store, query, date=date)
+
     # -- episodic layer ---------------------------------------------------
     def log(self, kind, text, source, ts=None):
         """Append an episode: kind is happened | decided | failed | note."""
